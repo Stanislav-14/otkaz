@@ -1,0 +1,33 @@
+---
+- name: install_nginx
+  gather_facts: false
+  hosts: webservers
+  vars:
+    ansible_ssh_user: stas
+    welcome_message: "Hello! It is my server with IP {{ ansible_host }}"
+  become: yes
+
+
+  tasks:
+    - name: install nginx
+      apt:
+        name: nginx
+        state: latest
+    - name: Запустить и включить Nginx
+      systemd:
+        name: nginx
+        state: started
+        enabled: yes
+    - name: Создать index.html с публичным IP и приветствием
+      copy:
+        dest: /var/www/html/index.html
+        content: |
+          <html>
+          <head><title>Welcome</title></head>
+          <body>
+            <h1>{{ welcome_message }}</h1>
+          </body>
+          </html>
+        owner: www-data
+        group: www-data
+        mode: '0644'
